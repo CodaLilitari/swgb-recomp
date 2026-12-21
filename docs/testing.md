@@ -130,6 +130,20 @@ millisecond, and prints the 30 most seen when the run ends; the watchdog's
 `[state]` line says whether the game was active, its mode (2 the menus, 4 a
 game) and its comm handler's state.
 
+## A builder told to move
+
+```
+build\swgbrecomp.exe --run --headless --watchdog 130 --keys "20:move:345:250,21:click:345:250,30:a,31:b,33:move:323:352,34:click:323:352,44:move:600:168,45:click:600:168,55:move:118:568,56:click:118:568,on:LoqMaps.dat,10:dot,12:b,13:move:149:453,14:click:149:453,16:move:330:310,18:click:330:310,27:shot=build.bmp,28:rclick:300:120,31:shot=walk.bmp"
+```
+
+The start is the skirmish run's. Then the next idle worker (`dot`) starts a
+building and, while at work on it, is told to move. `build.bmp` should show
+the site with a Builder selected, and `walk.bmp` the same unit walking away.
+Without the seeds in `run_lift.py` the run ends before `walk.bmp`, at
+`unresolved VA 0x005648A0` ([lifting.md](lifting.md#functions-the-catalog-drops)).
+The map is random. If something was in the way, `build.bmp` shows no
+building site: run it again.
+
 ## At another size
 
 The same run with `--res 1920x1080` (or `--args 1280` for the game's own

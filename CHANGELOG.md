@@ -39,6 +39,11 @@ versions follow [SemVer](https://semver.org/).
   a sampling profile of the lifted code; the watchdog prints the game's state.
 
 ### Fixed
+- Telling a worker to move while it was building ended the game at
+  `unresolved VA 0x005648A0`. The catalog drops functions that sit behind a
+  switch's tables; `run_lift.py` seeds 19 of them now, and 12 in Clone
+  Campaigns ([docs/lifting.md](docs/lifting.md#functions-the-catalog-drops)).
+  Found by Michael4d45.
 - The software DirectDraw surface now gives GDI the current palette when
   drawing text. This restores the light labels on the expansion's menus.
 - The game ran a fifth fast. Drawing as fast as it could, about a thousand

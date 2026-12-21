@@ -39,6 +39,16 @@ from pe_analyze import analyze_pe, build_iat_map           # noqa: E402
 # jumped to 0x00646465, not a function entry).
 RUN_SEEDS = [
     0x00427090,
+    # Functions the catalog drops (docs/lifting.md). Without the first, telling
+    # a worker to move while it was building ended the game: `unresolved VA
+    # 0x005648A0 from 0x00406E20`.
+    0x005648A0,     # the Build action's move order, the vtable slot at 0x0066100C
+    0x005C6D90,     # 0x00664550
+    0x004C39B0,     # 0x00659C18, 0x006649C4 and 0x00664B68: `int3; mov al, 1; ret 4`
+    # zlib's callbacks, stored in a z_stream
+    0x00625E80, 0x00625E90, 0x00625EA0, 0x00625EC0, 0x00625EE0, 0x00625EF0, 0x00625F00,
+    0x00626060, 0x00626070, 0x00626080, 0x006260B0, 0x006260D0, 0x006260F0, 0x00626110,
+    0x00626130, 0x00626140,
     0x00646465,
     0x0064EE80,
     0x0064EEA0,
@@ -159,7 +169,14 @@ HOOK_DECLS = [
 ]
 # Do not shift the whole base address map. Only the THIS_COD blitter
 # targets move together (+0x3000); setup_blank_screen moves separately.
-CC_SEEDS = [0x00427920] + [va + 0x3000 for va in RUN_SEEDS if va >= 0x00645000]
+CC_SEEDS = [0x00427920] + [va + 0x3000 for va in RUN_SEEDS if va >= 0x00645000] + [
+    # The functions the catalog drops here: the Trade action's update (the
+    # vtable slot at 0x00664E64), the base game's 0x004C39B0 and zlib's
+    # callbacks. The base game's others have entries in this catalog.
+    0x00571380, 0x004C3EF0,
+    0x00629BF0, 0x00629DD0, 0x00629DE0, 0x00629DF0, 0x00629E20, 0x00629E40, 0x00629E60,
+    0x00629E80, 0x00629EA0, 0x00629EB0,
+]
 CC_HLE = {0x006271AB: 'swgb_inflate', 0x00478840: 'swgb_dplay_ok'}
 # Both builds suspend the pointer during a mode change. The remaster's
 # six-civilization panel layouts and size compares are base-only.
