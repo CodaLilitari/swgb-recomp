@@ -10,11 +10,12 @@ else:
     import stage_cc
 
 
-def image(stamp, entry):
+def image(stamp, entry, section=b'.text'):
     data = bytearray(512)
     data[:2] = b'MZ'
     struct.pack_into('<I', data, 0x3c, 128)
-    struct.pack_into('<4sH2xI', data, 128, b'PE\0\0', 0x14c, stamp)
+    struct.pack_into('<4sHHI8xH', data, 128, b'PE\0\0', 0x14c, 1, stamp, 224)
+    struct.pack_into('<8s', data, 376, section)
     struct.pack_into('<H', data, 152, 0x10b)
     struct.pack_into('<I8xI', data, 168, entry, 0x400000)
     return data
@@ -84,6 +85,12 @@ class StageTests(unittest.TestCase):
             with self.subTest(header=bad[:2]), self.assertRaises(SystemExit):
                 stage_cc.stage(self.game, self.root)
             self.assertFalse(self.root.exists())
+
+    def test_say_when_steam_still_wraps_the_copy(self):
+        self.exe.write_bytes(image(0x3CF57142, 0x3B12F0, b'.bind'))
+        with self.assertRaisesRegex(SystemExit, 'Steam still wraps'):
+            stage_cc.stage(self.game, self.root)
+        self.assertFalse(self.root.exists())
 
 
 if __name__ == '__main__':

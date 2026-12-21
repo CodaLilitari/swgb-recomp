@@ -105,4 +105,6 @@ HKCU's VirtualStore) the first time it finds it, and checks only that
 letter afterwards ("You must insert a game CD"). The host finds the real
 drive with disc 2 in it (`CD_DRIVE`, `--cd E`, or the first CD-ROM drive with
 `Game\Avi`) and stores that letter in `CDPath` before the game starts, so a
-disc image mounted on a new letter still passes.
+disc image mounted on a new letter still passes. Clone Campaigns looks for
+`gamedata\game\battlegrounds_x1.exe` on every CD-ROM drive, so for the
+expansion the host looks for that file.

@@ -51,6 +51,8 @@ extern const uint32_t swgb_entry_va;  /* recomp_dispatch.c */
 #define HOST_NAME "swgbccrecomp"
 #define GAME_TITLE "Galactic Battlegrounds: Clone Campaigns"
 #define GAME_KEY "Star Wars Galactic Battlegrounds: Clone Campaigns"
+#define GAME_OBJECT 0x006A3684u
+#define CD_PROBE "gamedata\\game\\battlegrounds_x1.exe"   /* what it looks for on each drive (0x00424984) */
 #else
 #if defined(SWGB_LIFT_CC) && SWGB_LIFT_CC != 0
 #error The base game requires a base game lift
@@ -61,6 +63,8 @@ extern const uint32_t swgb_entry_va;  /* recomp_dispatch.c */
 #define HOST_NAME "swgbrecomp"
 #define GAME_TITLE "Galactic Battlegrounds"
 #define GAME_KEY "Star Wars Galactic Battlegrounds"
+#define GAME_OBJECT 0x006A0FD4u
+#define CD_PROBE "Game\\Avi"
 #endif
 
 #define IMAGE_BASE 0x00400000u
@@ -162,18 +166,18 @@ static void shim_ExitProcess(void) {
  * The game wants disc 2, the play disc, in a real CD-ROM drive (your disc, or
  * your disc image mounted) and reads its movies from it (%sgame\avi\%s.avi).
  * The host only finds that drive (CD_DRIVE=E or --cd E, or the first CD-ROM
- * drive with Game\Avi on it) and stores its letter in CDPath, the one letter
+ * drive with CD_PROBE on it) and stores its letter in CDPath, the one letter
  * the game checks after its first run (HKLM, virtualised to HKCU's
  * VirtualStore for this process as for the game). */
 static char g_cd = 0;
 
 static void cd_pick(const char* want) {
-    char env[8], root[] = "?:\\", probe[16];
+    char env[8], root[] = "?:\\", probe[48];
     if (want && *want) g_cd = (char)(want[0] & ~0x20);
     else if (GetEnvironmentVariableA("CD_DRIVE", env, sizeof env)) g_cd = (char)(env[0] & ~0x20);
     for (char c = 'D'; c <= 'Z' && !g_cd; c++) {
         root[0] = c;
-        _snprintf(probe, sizeof probe, "%sGame\\Avi", root);
+        _snprintf(probe, sizeof probe, "%s" CD_PROBE, root);
         if (GetDriveTypeA(root) == DRIVE_CDROM && GetFileAttributesA(probe) != INVALID_FILE_ATTRIBUTES) g_cd = c;
     }
     if (!g_cd) { printf("  no play disc found: insert the play disc or mount its image (or set CD_DRIVE)\n"); return; }
@@ -823,14 +827,12 @@ static DWORD WINAPI watchdog(LPVOID unused) {
             g_watchdog_s, g_cur_func, g_cur_import, g_icall_count, softdd_frames);
     native32_dump_icalls(8);
     profile_dump();
-#ifndef SWGB_CC
-    {   /* the game object (0x006A0FD4): its active flag, its mode (2 the menus,
-         * 4 a game) and its comm handler's state (4: paused for a player) */
-        uint32_t g = MEM32(0x006A0FD4u), c = g ? MEM32(g + 0x1B4) : 0;
+    {   /* the game object: its active flag, its mode (2 the menus, 4 a game)
+         * and its comm handler's state (4: paused for a player) */
+        uint32_t g = MEM32(GAME_OBJECT), c = g ? MEM32(g + 0x1B4) : 0;
         if (g) fprintf(stderr, "[state] active %u, mode %u, comm state %u\n",
                        MEM32(g + 0x30), MEM32(g + 0x1DC), c ? MEM32(c + 0x1E3C) : 0);
     }
-#endif
     recomp_trace_flush();
     softdd_finish();
     fflush(stdout);

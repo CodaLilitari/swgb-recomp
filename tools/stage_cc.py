@@ -14,6 +14,11 @@ def check_image(path, cc):
     if (head[:2] != b'MZ' or nt + 56 > len(head) or head[nt:nt + 6] != b'PE\0\0\x4c\x01'
             or head[nt + 24:nt + 26] != b'\x0b\x01'):
         sys.exit('%s: expected a 32-bit x86 PE image' % path)
+    count = int.from_bytes(head[nt + 6:nt + 8], 'little')
+    table = nt + 24 + int.from_bytes(head[nt + 20:nt + 22], 'little')
+    if any(head[table + 40 * k:].startswith(b'.bind\0') for k in range(count)):
+        sys.exit('%s: Steam still wraps this copy, so its code is encrypted. '
+                 'Use an unwrapped copy of your own.' % path)
     stamp = int.from_bytes(head[nt + 8:nt + 12], 'little')
     entry = int.from_bytes(head[nt + 40:nt + 44], 'little')
     base = int.from_bytes(head[nt + 52:nt + 56], 'little')

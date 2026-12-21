@@ -17,7 +17,10 @@ Start from your installed `Game` folder with the base and expansion data,
 both language DLLs and `battlegrounds_x1.exe` v1.1 (32-bit x86, PE timestamp
 `0x3CF57142`, entry RVA `0x236601`). Use the same Windows tools as for the
 base game. From a command prompt in this repository, give setup a new
-directory outside both the installation and the source tree.
+directory outside both the installation and the source tree. Setup stops at
+a copy that Steam still wraps. Use the game's own program: a widescreen
+mod's copy can carry the same timestamp, but the lift is for the original
+code.
 
 ```bat
 Setup.cmd -CloneCampaigns -GameDir "D:\Games\SWGB\Game" -OutputDir "D:\SWGB-CC"
